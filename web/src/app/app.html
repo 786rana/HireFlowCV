@@ -1,0 +1,28 @@
+<header class="topbar">
+  <a routerLink="/jobs" class="brand">HireFlow</a>
+  <nav>
+    <a routerLink="/jobs" routerLinkActive="active">Jobs</a>
+    @switch (auth.role()) {
+      @case ('Candidate') {
+        <a routerLink="/resumes" routerLinkActive="active">My CVs</a>
+        <a routerLink="/cv-check" routerLinkActive="active">CV checker</a>
+        <a routerLink="/applications" routerLinkActive="active">My applications</a>
+      }
+      @case ('Employer') {
+        <a routerLink="/employer" routerLinkActive="active">Employer dashboard</a>
+      }
+      @case ('Admin') {
+        <a routerLink="/admin" routerLinkActive="active">Admin</a>
+      }
+    }
+  </nav>
+  <div class="spacer"></div>
+  @if (auth.session(); as s) {
+    <span class="who">{{ s.fullName }} ({{ s.role }})</span>
+    <button type="button" (click)="auth.logout()">Log out</button>
+  } @else {
+    <a routerLink="/login">Log in</a>
+    <a routerLink="/register" class="cta">Sign up</a>
+  }
+</header>
+<main><router-outlet /></main>
