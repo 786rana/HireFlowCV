@@ -23,7 +23,7 @@ Development admin login (from `appsettings.Development.json`): `admin@hireflow.l
 ## What is in the MVP
 
 - Register and log in as a job seeker or employer; admin is seeded. Roles are enforced on the server.
-- CV builder (summary, experience, education, skills), save and edit, print or save as PDF from the browser.
+- CV builder (summary, experience, education, skills), save and edit, server-generated PDF download.
 - CV checker: rule-based keyword match against a job description (no AI cost).
 - Job search with title, location, type, experience, salary and remote filters; apply with a saved CV (one application per job); status tracking.
 - Employer: company profile, post, publish and close jobs, review applicants, change status, view CV.
@@ -31,4 +31,4 @@ Development admin login (from `appsettings.Development.json`): `admin@hireflow.l
 
 ## Not built yet
 
-Email verification and sending (reset tokens are logged in development), Google sign-in, server-side PDF, CV file upload (PDF or DOCX), saved jobs, AI features, payments, mobile app.
+Email verification and sending (reset tokens are logged in development), Google sign-in, CV file upload (PDF or DOCX), saved jobs, AI features, payments, mobile app.

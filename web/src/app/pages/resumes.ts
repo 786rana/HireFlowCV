@@ -19,7 +19,7 @@ const blankResume = (): Resume => ({
         <div class="card row">
           <div class="grow"><strong>{{ r.title }}</strong><div class="muted">{{ r.fullName }} · {{ r.skills.length }} skills</div></div>
           <button type="button" (click)="edit(r)">Edit</button>
-          <button type="button" (click)="print(r)">Print / save as PDF</button>
+          <button type="button" (click)="download(r)">Download PDF</button>
           <button class="danger" type="button" (click)="remove(r)">Delete</button>
         </div>
       } @empty {
@@ -112,19 +112,18 @@ export class ResumesPage implements OnInit {
       this.http.delete(`${API}/resumes/${r.id}`).subscribe(() => this.load());
   }
 
-  print(r: Resume) {
-    const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-    const html = `<!doctype html><title>${esc(r.title)}</title>
-      <style>body{font-family:Arial,sans-serif;max-width:700px;margin:30px auto;color:#111}h1{margin:0}h2{border-bottom:1px solid #999;margin-top:22px}</style>
-      <h1>${esc(r.fullName)}</h1><div>${esc([r.email, r.phone, r.city].filter(Boolean).join(' · '))}</div>
-      ${r.summary ? `<h2>Summary</h2><p>${esc(r.summary)}</p>` : ''}
-      ${r.experiences.length ? '<h2>Experience</h2>' + r.experiences.map(x => `<p><strong>${esc(x.role)}</strong>, ${esc(x.company)} (${esc(x.startDate)} – ${esc(x.endDate)})<br>${esc(x.description)}</p>`).join('') : ''}
-      ${r.educations.length ? '<h2>Education</h2>' + r.educations.map(x => `<p><strong>${esc(x.degree)}</strong>, ${esc(x.institution)} (${esc(x.startYear)} – ${esc(x.endYear)})</p>`).join('') : ''}
-      ${r.skills.length ? `<h2>Skills</h2><p>${r.skills.map(esc).join(', ')}</p>` : ''}`;
-    const w = window.open('', '_blank');
-    if (!w) return;
-    w.document.write(html);
-    w.document.close();
-    w.print();
+  download(r: Resume) {
+    this.error.set('');
+    this.http.get(`${API}/resumes/${r.id}/download`, { responseType: 'blob' }).subscribe({
+      next: blob => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${r.title}.pdf`;
+        link.click();
+        URL.revokeObjectURL(url);
+      },
+      error: () => this.error.set('Could not download the PDF. Please try again.'),
+    });
   }
 }

@@ -51,6 +51,17 @@ public class ResumesController(AppDbContext db, TimeProvider clock) : Controller
         return resume is null ? NotFound() : ToDto(resume);
     }
 
+    [HttpGet("{id:guid}/download")]
+    public async Task<IActionResult> Download(Guid id)
+    {
+        var resume = await Owned().SingleOrDefaultAsync(r => r.Id == id);
+        if (resume is null) return NotFound();
+        return File(ResumePdfGenerator.Generate(ToDto(resume)), "application/pdf", $"{FileNameSafe(resume.Title)}.pdf");
+    }
+
+    private static string FileNameSafe(string name) =>
+        string.Concat(name.Where(c => !Path.GetInvalidFileNameChars().Contains(c))).Trim() is { Length: > 0 } safe ? safe : "cv";
+
     [HttpPost]
     public async Task<ActionResult<ResumeDto>> Create(ResumeRequest request)
     {

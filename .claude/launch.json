@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "api",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "api/HireFlow.Api", "--no-launch-profile", "--urls", "http://localhost:5220"],
+      "port": 5220
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "web", "start"],
+      "port": 4200
+    }
+  ]
+}
