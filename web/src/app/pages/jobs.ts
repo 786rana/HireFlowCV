@@ -46,6 +46,7 @@ import { API, AuthService, Job, Paged, Resume, errorText } from '../core';
               @for (r of resumes(); track r.id) { <option [value]="r.id">{{ r.title }}</option> }
             </select>
             <button class="primary" type="button" (click)="apply(job)" [disabled]="!chosenResume()">Apply</button>
+            <button type="button" (click)="toggleSave(job)" [attr.aria-pressed]="savedIds().has(job.id)">{{ savedIds().has(job.id) ? 'Saved' : 'Save' }}</button>
           </div>
           @if (!resumes().length) { <p class="muted">Create a CV first under <a routerLink="/resumes">My CVs</a> to apply.</p> }
         } @else if (!auth.session()) {
@@ -73,6 +74,7 @@ export class JobsPage implements OnInit {
   minSalary: number | null = null;
   result = signal<Paged<Job>>({ items: [], total: 0, page: 1, pageSize: 20 });
   resumes = signal<Resume[]>([]);
+  savedIds = signal<Set<string>>(new Set());
   chosenResume = signal('');
   message = signal('');
   messageIsError = signal(false);
@@ -86,6 +88,7 @@ export class JobsPage implements OnInit {
         this.resumes.set(r);
         this.chosenResume.set(r[0]?.id ?? '');
       });
+      this.http.get<Job[]>(`${API}/saved-jobs`).subscribe(j => this.savedIds.set(new Set(j.map(x => x.id))));
     }
   }
 
@@ -98,6 +101,19 @@ export class JobsPage implements OnInit {
     if (this.maxExperience !== null) params = params.set('maxExperience', this.maxExperience);
     if (this.minSalary !== null) params = params.set('minSalary', this.minSalary);
     this.http.get<Paged<Job>>(`${API}/jobs`, { params }).subscribe(r => this.result.set(r));
+  }
+
+  toggleSave(job: Job) {
+    const saved = this.savedIds().has(job.id);
+    const request = saved ? this.http.delete(`${API}/jobs/${job.id}/save`) : this.http.post(`${API}/jobs/${job.id}/save`, null);
+    request.subscribe({
+      next: () => this.savedIds.update(ids => {
+        const next = new Set(ids);
+        if (saved) next.delete(job.id); else next.add(job.id);
+        return next;
+      }),
+      error: e => { this.messageIsError.set(true); this.message.set(errorText(e)); },
+    });
   }
 
   apply(job: Job) {

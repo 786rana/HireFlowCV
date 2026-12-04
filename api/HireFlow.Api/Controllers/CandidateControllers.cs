@@ -202,9 +202,53 @@ public class JobsController(AppDbContext db, TimeProvider clock) : ControllerBas
         return Created();
     }
 
+    [HttpPost("{id:guid}/save")]
+    [Authorize(Roles = Roles.Candidate)]
+    public async Task<IActionResult> Save(Guid id)
+    {
+        var userId = this.UserId();
+        var now = clock.GetUtcNow().UtcDateTime;
+        if (!await db.Jobs.AnyAsync(j => j.Id == id && j.Status == JobStatus.Live && j.ExpiresAt > now)) return NotFound();
+        if (!await db.SavedJobs.AnyAsync(s => s.CandidateId == userId && s.JobId == id))
+        {
+            db.SavedJobs.Add(new SavedJob { CandidateId = userId, JobId = id, CreatedAt = now });
+            await db.SaveChangesAsync();
+        }
+        return NoContent();
+    }
+
+    [HttpDelete("{id:guid}/save")]
+    [Authorize(Roles = Roles.Candidate)]
+    public async Task<IActionResult> Unsave(Guid id)
+    {
+        var userId = this.UserId();
+        await db.SavedJobs.Where(s => s.CandidateId == userId && s.JobId == id).ExecuteDeleteAsync();
+        return NoContent();
+    }
+
     public static JobDto ToDto(Job j) => new(
         j.Id, j.Title, j.Description, j.Location, j.IsRemote, j.EmploymentType, j.MinExperienceYears,
         j.SalaryMin, j.SalaryMax, j.Status, j.Company.Name, j.CreatedAt);
+}
+
+[ApiController]
+[Authorize(Roles = Roles.Candidate)]
+[Route("api/v1/saved-jobs")]
+public class SavedJobsController(AppDbContext db, TimeProvider clock) : ControllerBase
+{
+    /// <summary>Saved jobs that are still open; closed, removed or expired ones are hidden.</summary>
+    [HttpGet]
+    public async Task<List<JobDto>> List()
+    {
+        var userId = this.UserId();
+        var now = clock.GetUtcNow().UtcDateTime;
+        var saved = await db.SavedJobs
+            .Include(s => s.Job).ThenInclude(j => j.Company)
+            .Where(s => s.CandidateId == userId && s.Job.Status == JobStatus.Live && s.Job.ExpiresAt > now)
+            .OrderByDescending(s => s.CreatedAt)
+            .ToListAsync();
+        return saved.Select(s => JobsController.ToDto(s.Job)).ToList();
+    }
 }
 
 [ApiController]

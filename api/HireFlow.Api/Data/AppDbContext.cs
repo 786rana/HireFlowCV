@@ -13,6 +13,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Resume> Resumes => Set<Resume>();
     public DbSet<Job> Jobs => Set<Job>();
     public DbSet<JobApplication> JobApplications => Set<JobApplication>();
+    public DbSet<SavedJob> SavedJobs => Set<SavedJob>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder b)
@@ -27,6 +28,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         b.Entity<JobApplication>().HasMany(x => x.History).WithOne().HasForeignKey(x => x.ApplicationId);
         b.Entity<JobApplication>().HasOne(x => x.Candidate).WithMany().HasForeignKey(x => x.CandidateId).OnDelete(DeleteBehavior.NoAction);
         b.Entity<JobApplication>().HasOne(x => x.Job).WithMany().HasForeignKey(x => x.JobId).OnDelete(DeleteBehavior.NoAction);
+        b.Entity<SavedJob>().HasIndex(x => new { x.CandidateId, x.JobId }).IsUnique();
+        b.Entity<SavedJob>().HasOne(x => x.Job).WithMany().HasForeignKey(x => x.JobId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<Resume>().HasMany(x => x.Educations).WithOne().HasForeignKey(x => x.ResumeId);
         b.Entity<Resume>().HasMany(x => x.Experiences).WithOne().HasForeignKey(x => x.ResumeId);
         b.Entity<Resume>().HasMany(x => x.Skills).WithOne().HasForeignKey(x => x.ResumeId);

@@ -119,6 +119,15 @@ public class JobApplication
     public List<ApplicationStatusHistory> History { get; set; } = [];
 }
 
+public class SavedJob
+{
+    public Guid Id { get; set; }
+    public Guid CandidateId { get; set; }
+    public Guid JobId { get; set; }
+    public Job Job { get; set; } = null!;
+    public DateTime CreatedAt { get; set; }
+}
+
 public class ApplicationStatusHistory
 {
     public Guid Id { get; set; }

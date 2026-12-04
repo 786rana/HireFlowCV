@@ -15,6 +15,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/cv-check').then(m => m.CvCheckPage),
   },
   {
+    path: 'saved-jobs', canActivate: [roleGuard('Candidate')],
+    loadComponent: () => import('./pages/saved-jobs').then(m => m.SavedJobsPage),
+  },
+  {
     path: 'applications', canActivate: [roleGuard('Candidate')],
     loadComponent: () => import('./pages/my-applications').then(m => m.MyApplicationsPage),
   },
