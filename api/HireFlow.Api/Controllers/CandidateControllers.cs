@@ -122,6 +122,24 @@ public class CvAnalysisController : ControllerBase
     [HttpPost]
     public CvCheckResult Check(CvCheckRequest request) =>
         CvKeywordAnalyzer.Analyze(request.CvText, request.JobDescription);
+
+    /// <summary>Reads text from an uploaded PDF or DOCX. The file is processed in memory and never stored.</summary>
+    [HttpPost("extract-text")]
+    [RequestSizeLimit(CvTextExtractor.MaxBytes + 4096)]
+    public async Task<ActionResult<CvTextResult>> ExtractText(IFormFile file)
+    {
+        if (file.Length > CvTextExtractor.MaxBytes) return BadRequest("The file is larger than 5 MB.");
+        using var buffer = new MemoryStream();
+        await file.CopyToAsync(buffer);
+        try
+        {
+            return new CvTextResult(CvTextExtractor.Extract(buffer.ToArray()));
+        }
+        catch (UnsupportedCvFileException e)
+        {
+            return BadRequest(e.Message);
+        }
+    }
 }
 
 [ApiController]

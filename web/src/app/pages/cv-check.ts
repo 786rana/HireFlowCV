@@ -11,7 +11,10 @@ interface CvCheckResult { keywordMatchPercent: number; matched: string[]; missin
   template: `
     <h1>CV checker</h1>
     <form class="card" (ngSubmit)="check()">
-      <label for="cv">Paste your CV text</label>
+      <label for="cvFile">Upload your CV (PDF or DOCX, up to 5 MB)</label>
+      <input id="cvFile" type="file" accept=".pdf,.docx" (change)="upload($event)" />
+      <p class="muted">The file is read to extract its text and is not stored.</p>
+      <label for="cv">Or paste your CV text</label>
       <textarea id="cv" name="cv" [(ngModel)]="cvText" required style="min-height: 160px"></textarea>
       <label for="jd">Paste the job description</label>
       <textarea id="jd" name="jd" [(ngModel)]="jobDescription" required style="min-height: 160px"></textarea>
@@ -35,6 +38,19 @@ export class CvCheckPage {
   jobDescription = '';
   result = signal<CvCheckResult | null>(null);
   error = signal('');
+
+  upload(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.error.set('');
+    const form = new FormData();
+    form.append('file', file);
+    this.http.post<{ text: string }>(`${API}/cv-analysis/extract-text`, form).subscribe({
+      next: r => this.cvText = r.text,
+      error: e => { this.error.set(errorText(e)); input.value = ''; },
+    });
+  }
 
   check() {
     this.error.set('');

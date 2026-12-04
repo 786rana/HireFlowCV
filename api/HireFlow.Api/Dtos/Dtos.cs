@@ -45,6 +45,7 @@ public record CompanyDto(Guid Id, string Name, string Description, string Websit
 public record CompanyRequest([Required] string Name, string Description, string Website, string City);
 
 public record CvCheckRequest([Required] string CvText, [Required] string JobDescription);
+public record CvTextResult(string Text);
 public record CvCheckResult(int KeywordMatchPercent, List<string> Matched, List<string> Missing, string Disclaimer);
 
 public record AdminStats(int Users, int Candidates, int Employers, int Jobs, int Applications);
