@@ -18,6 +18,12 @@ npm install
 npx ng serve
 ```
 
+AI suggestions in the CV editor need an OpenAI API key. The CV text being improved is sent to OpenAI. Set the key once, then restart the API:
+
+```powershell
+dotnet user-secrets set "OpenAI:ApiKey" "<your key>" --project api\HireFlow.Api
+```
+
 Development admin login (from `appsettings.Development.json`): `admin@hireflow.local` / `Admin#12345`. Change it before any shared deployment.
 
 ## What is in the MVP
@@ -31,4 +37,4 @@ Development admin login (from `appsettings.Development.json`): `admin@hireflow.l
 
 ## Not built yet
 
-Email verification and sending (reset tokens are logged in development), Google sign-in, AI features, payments, mobile app.
+Email verification and sending (reset tokens are logged in development), Google sign-in, AI scoring in the CV checker, payments, mobile app.

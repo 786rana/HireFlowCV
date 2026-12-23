@@ -1,7 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { API, Resume, errorText } from '../core';
+import { AiSuggest } from './ai-suggest';
 
 const blankResume = (): Resume => ({
   title: 'My CV', fullName: '', email: '', phone: '', city: '', summary: '',
@@ -10,7 +12,7 @@ const blankResume = (): Resume => ({
 
 @Component({
   selector: 'app-resumes',
-  imports: [FormsModule],
+  imports: [FormsModule, AiSuggest],
   template: `
     <h1>My CVs</h1>
     @if (!editing()) {
@@ -37,6 +39,7 @@ const blankResume = (): Resume => ({
           </div>
           <label for="summary">Professional summary</label>
           <textarea id="summary" name="summary" [(ngModel)]="r.summary"></textarea>
+          <app-ai-suggest section="Summary" [text]="r.summary" [jobTitle]="r.experiences[0]?.role" (byAccept)="r.summary = $event" />
 
           <h2 style="margin-top: 16px">Experience</h2>
           @for (x of r.experiences; track $index) {
@@ -48,6 +51,7 @@ const blankResume = (): Resume => ({
                 <div class="grow"><label>To<input [name]="'xe' + $index" [(ngModel)]="x.endDate" placeholder="Present" /></label></div>
               </div>
               <label>What you did<textarea [name]="'xd' + $index" [(ngModel)]="x.description"></textarea></label>
+              <app-ai-suggest section="Experience" [text]="x.description" [jobTitle]="x.role" (byAccept)="x.description = $event" />
               <button class="danger" type="button" (click)="r.experiences.splice($index, 1)">Remove</button>
             </div>
           }
@@ -80,12 +84,16 @@ const blankResume = (): Resume => ({
 })
 export class ResumesPage implements OnInit {
   private http = inject(HttpClient);
+  private route = inject(ActivatedRoute);
   resumes = signal<Resume[]>([]);
   editing = signal<Resume | null>(null);
   error = signal('');
   protected blankResume = blankResume;
 
-  ngOnInit() { this.load(); }
+  ngOnInit() {
+    this.load();
+    if (this.route.snapshot.queryParamMap.has('new')) this.edit(blankResume());
+  }
 
   load() { this.http.get<Resume[]>(`${API}/resumes`).subscribe(r => this.resumes.set(r)); }
 

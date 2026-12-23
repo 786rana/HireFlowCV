@@ -1,0 +1,58 @@
+<h1>ATS Resume Builder</h1>
+<p class="muted">Build ATS-friendly resumes that get you noticed by recruiters.</p>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else if (loaded()) {
+  <div class="stats">
+    @for (s of stats(); track s.label) {
+      <div class="card">
+        <strong>{{ s.label }}</strong>
+        <div class="value">{{ s.value }}</div>
+        <div class="muted">{{ s.note }}</div>
+      </div>
+    }
+  </div>
+
+  <div class="columns">
+    <section class="card">
+      <h2>Get started</h2>
+      <p class="muted">Create and improve your resume in a few simple steps.</p>
+      <div class="actions">
+        <a routerLink="/resumes" [queryParams]="{ new: true }"><strong>Create new resume</strong><span class="muted">Build a resume from scratch</span></a>
+        <a routerLink="/cv-check"><strong>ATS keyword check</strong><span class="muted">Upload a CV and compare it with a job</span></a>
+        <a routerLink="/jobs"><strong>Browse jobs</strong><span class="muted">Apply with a saved resume</span></a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Resume insights</h2>
+      @if (latest(); as r) {
+        <p class="muted">Completeness of “{{ r.title }}”</p>
+        <div class="insights">
+          <div class="ring" [style.--score]="r.score"><span>{{ r.score }}</span></div>
+          <div class="grow">
+            @for (s of sections(); track s.label) {
+              <div class="meter"><span>{{ s.label }}</span><span>{{ s.percent }}%</span><progress max="100" [value]="s.percent"></progress></div>
+            }
+          </div>
+        </div>
+      } @else {
+        <p class="muted">Create a resume to see how complete it is.</p>
+      }
+    </section>
+
+    <section class="card">
+      <h2>Recent resumes</h2>
+      @for (r of scored().slice(0, 3); track r.id) {
+        <div class="row recent">
+          <div class="grow"><strong>{{ r.title }}</strong><div class="muted">Updated {{ r.updatedAt + 'Z' | date: 'd MMM y' }}</div></div>
+          <span class="badge">{{ r.score }}%</span>
+        </div>
+      } @empty {
+        <p class="muted">You have no resumes yet.</p>
+      }
+      <p><a routerLink="/resumes">View all</a></p>
+    </section>
+  </div>
+}

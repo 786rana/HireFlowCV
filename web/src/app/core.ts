@@ -13,6 +13,7 @@ export interface Resume {
   educations: { institution: string; degree: string; startYear: string; endYear: string }[];
   experiences: { company: string; role: string; startDate: string; endDate: string; description: string }[];
   skills: string[];
+  updatedAt?: string;
 }
 export interface Job {
   id: string; title: string; description: string; location: string; isRemote: boolean; employmentType: string;
@@ -48,7 +49,7 @@ export class AuthService {
   }
 
   homeFor(role: Role) {
-    return role === 'Candidate' ? '/jobs' : role === 'Employer' ? '/employer' : '/admin';
+    return role === 'Candidate' ? '/dashboard' : role === 'Employer' ? '/employer' : '/admin';
   }
 
   private store(s: Session) {

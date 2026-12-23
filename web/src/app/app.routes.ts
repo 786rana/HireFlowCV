@@ -7,6 +7,10 @@ export const routes: Routes = [
   { path: 'register', loadComponent: () => import('./pages/auth').then(m => m.RegisterPage) },
   { path: 'jobs', loadComponent: () => import('./pages/jobs').then(m => m.JobsPage) },
   {
+    path: 'dashboard', canActivate: [roleGuard('Candidate')],
+    loadComponent: () => import('./pages/dashboard').then(m => m.DashboardPage),
+  },
+  {
     path: 'resumes', canActivate: [roleGuard('Candidate')],
     loadComponent: () => import('./pages/resumes').then(m => m.ResumesPage),
   },

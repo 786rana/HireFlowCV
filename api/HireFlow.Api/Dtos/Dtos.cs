@@ -48,4 +48,11 @@ public record CvCheckRequest([Required] string CvText, [Required] string JobDesc
 public record CvTextResult(string Text);
 public record CvCheckResult(int KeywordMatchPercent, List<string> Matched, List<string> Missing, string Disclaimer);
 
+public enum AssistSection { Summary, Experience }
+public record AssistRequest(
+    AssistSection Section,
+    [Required, StringLength(4000)] string Text,
+    [StringLength(150)] string? JobTitle);
+public record AssistResult(string Suggestion);
+
 public record AdminStats(int Users, int Candidates, int Employers, int Jobs, int Applications);

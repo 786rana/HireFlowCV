@@ -19,3 +19,33 @@
 }
 
 main { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 230px;
+  padding: 20px 12px;
+  background: #0f1b33;
+  overflow-y: auto;
+
+  a { display: block; padding: 10px 12px; border-radius: 8px; text-decoration: none; color: #cbd5e1; }
+  a.active { background: #1e2d4d; color: #fff; }
+  .brand { font-weight: 700; font-size: 22px; color: #fff; margin-bottom: 16px; }
+}
+
+.with-sidebar {
+  padding-left: 230px;
+
+  main { max-width: 1200px; }
+}
+
+@media (max-width: 800px) {
+  .sidebar {
+    position: static;
+    width: auto;
+
+    nav { display: flex; flex-wrap: wrap; }
+  }
+
+  .with-sidebar { padding-left: 0; }
+}

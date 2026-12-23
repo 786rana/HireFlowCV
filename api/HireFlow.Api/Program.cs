@@ -1,4 +1,7 @@
+using System.Security.Claims;
 using System.Text;
+using System.Threading.RateLimiting;
+using HireFlow.Api.Controllers;
 using HireFlow.Api.Data;
 using HireFlow.Api.Domain;
 using HireFlow.Api.Services;
@@ -16,6 +19,24 @@ builder.Services.AddControllers().AddJsonOptions(o =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddSingleton(TimeProvider.System);
+
+var openAi = builder.Configuration.GetSection("OpenAI");
+builder.Services.Configure<OpenAiOptions>(openAi);
+builder.Services.AddHttpClient<ResumeAssistant>(client =>
+{
+    client.BaseAddress = new Uri(openAi.Get<OpenAiOptions>()!.BaseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+// Each suggestion is a paid call, so every user gets a small allowance.
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.OnRejected = async (context, cancellation) =>
+        await context.HttpContext.Response.WriteAsync("Too many AI requests. Please wait a minute.", cancellation);
+    o.AddPolicy(ResumeAssistantController.RateLimit, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.User.FindFirstValue(ClaimTypes.NameIdentifier)!,
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+});
 
 builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
 builder.Services.AddIdentityCore<AppUser>(o => o.User.RequireUniqueEmail = true)
@@ -55,5 +76,6 @@ app.UseHttpsRedirection();
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.MapControllers();
 app.Run();

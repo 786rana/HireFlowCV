@@ -1,29 +1,40 @@
-<header class="topbar">
-  <a routerLink="/jobs" class="brand">HireFlow</a>
-  <nav>
-    <a routerLink="/jobs" routerLinkActive="active">Jobs</a>
-    @switch (auth.role()) {
-      @case ('Candidate') {
+<div [class.with-sidebar]="auth.role() === 'Candidate'">
+  <header class="topbar">
+    @if (auth.role() !== 'Candidate') {
+      <a routerLink="/jobs" class="brand">HireFlow</a>
+      <nav>
+        <a routerLink="/jobs" routerLinkActive="active">Jobs</a>
+        @switch (auth.role()) {
+          @case ('Employer') {
+            <a routerLink="/employer" routerLinkActive="active">Employer dashboard</a>
+          }
+          @case ('Admin') {
+            <a routerLink="/admin" routerLinkActive="active">Admin</a>
+          }
+        }
+      </nav>
+    }
+    <div class="spacer"></div>
+    @if (auth.session(); as s) {
+      <span class="who">{{ s.fullName }} ({{ s.role }})</span>
+      <button type="button" (click)="auth.logout()">Log out</button>
+    } @else {
+      <a routerLink="/login">Log in</a>
+      <a routerLink="/register" class="cta">Sign up</a>
+    }
+  </header>
+  @if (auth.role() === 'Candidate') {
+    <aside class="sidebar">
+      <a routerLink="/dashboard" class="brand">HireFlow</a>
+      <nav>
+        <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
         <a routerLink="/resumes" routerLinkActive="active">My CVs</a>
         <a routerLink="/cv-check" routerLinkActive="active">CV checker</a>
+        <a routerLink="/jobs" routerLinkActive="active">Jobs</a>
         <a routerLink="/saved-jobs" routerLinkActive="active">Saved jobs</a>
         <a routerLink="/applications" routerLinkActive="active">My applications</a>
-      }
-      @case ('Employer') {
-        <a routerLink="/employer" routerLinkActive="active">Employer dashboard</a>
-      }
-      @case ('Admin') {
-        <a routerLink="/admin" routerLinkActive="active">Admin</a>
-      }
-    }
-  </nav>
-  <div class="spacer"></div>
-  @if (auth.session(); as s) {
-    <span class="who">{{ s.fullName }} ({{ s.role }})</span>
-    <button type="button" (click)="auth.logout()">Log out</button>
-  } @else {
-    <a routerLink="/login">Log in</a>
-    <a routerLink="/register" class="cta">Sign up</a>
+      </nav>
+    </aside>
   }
-</header>
-<main><router-outlet /></main>
+  <main><router-outlet /></main>
+</div>
