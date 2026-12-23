@@ -1,2 +1,5 @@
 <Solution>
+  <Folder Name="/api/">
+    <Project Path="api/HireFlow.Api/HireFlow.Api.csproj" />
+  </Folder>
 </Solution>
